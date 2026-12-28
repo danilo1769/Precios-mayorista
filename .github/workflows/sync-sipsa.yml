@@ -22,6 +22,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Verificar conectividad con DANE SIPSA
+        run: |
+          echo "Probando conexión TLS/HTTP hacia appweb.dane.gov.co..."
+          curl -sS -D - -o /dev/null --max-time 15 "https://appweb.dane.gov.co/sipsaWS/SrvSipsaUpraBeanService?WSDL" || echo "AVISO: curl no logró conectar (posible bloqueo geográfico/WAF del DANE a IPs de GitHub Actions)"
+
       - name: Sincronizar precios en vivo desde DANE SIPSA
         run: node lib/sync.js
 
