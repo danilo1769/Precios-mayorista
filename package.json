@@ -1,0 +1,14 @@
+{
+  "name": "precioplaza-sipsa",
+  "version": "1.0.0",
+  "description": "Precios mayoristas reales de la canasta familiar en plazas de Colombia (DANE SIPSA) para tiendas de barrio.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "sync": "node lib/sync.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

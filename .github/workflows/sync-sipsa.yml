@@ -1,0 +1,38 @@
+name: Actualizar precios DANE SIPSA
+
+on:
+  schedule:
+    # Lunes a viernes a las 19:45 UTC = 2:45 p. m. hora Colombia (después del corte oficial de las 2:00 p. m.)
+    - cron: '45 19 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-sipsa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sincronizar precios en vivo desde DANE SIPSA
+        run: node lib/sync.js
+
+      - name: Guardar cambios si hay nuevos precios
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/sipsa_snapshot.json data/sipsa_data.js
+            git commit -m "Actualización automática SIPSA ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "Sin cambios en los datos del DANE."
+          fi
